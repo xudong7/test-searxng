@@ -1,0 +1,31 @@
+services:
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    volumes:
+      - ./config:/etc/searxng:rw
+    ports:
+      - 4000:8080
+    environment:
+      SEARXNG_REDIS_URL: "redis://redis:6379/0"
+    restart: unless-stopped
+    
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save 30 1 --loglevel warning
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+    cap_drop:
+      - ALL # 移除容器的所有特权
+    cap_add:
+      - SETGID # 允许容器设置组 ID
+      - SETUID # 允许容器设置用户 ID
+      - DAC_OVERRIDE # 允许容器绕过文件系统的 DAC 权限检查
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
+
+volumes:
+  redis:
